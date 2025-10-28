@@ -1,0 +1,17 @@
+{
+  "kind": "collectionType",
+  "collectionName": "focus_sessions",
+  "info": { "singularName": "focus-session", "pluralName": "focus-sessions", "displayName": "Focus Session" },
+  "options": { "draftAndPublish": true },
+  "attributes": {
+    "startedAt": { "type": "datetime", "required": true },
+    "endedAt": { "type": "datetime" },
+    "durationMin": { "type": "integer" },
+    "moodBefore": { "type": "integer" },
+    "moodAfter": { "type": "integer" },
+    "notes": { "type": "text" },
+    "user": { "type": "relation", "relation": "manyToOne", "target": "plugin::users-permissions.user" }
+  }
+}
+
+

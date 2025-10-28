@@ -1,3 +1,11 @@
+export function Progress({ value = 0 }: { value?: number }) {
+  return (
+    <div className="h-3 w-full rounded-xl bg-black/10">
+      <div className="h-3 rounded-xl bg-primary transition-all" style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
+    </div>
+  );
+}
+
 "use client"
 
 import * as React from "react"

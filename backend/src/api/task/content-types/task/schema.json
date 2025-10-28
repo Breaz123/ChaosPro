@@ -1,0 +1,16 @@
+{
+  "kind": "collectionType",
+  "collectionName": "tasks",
+  "info": { "singularName": "task", "pluralName": "tasks", "displayName": "Task" },
+  "options": { "draftAndPublish": true },
+  "attributes": {
+    "title": { "type": "string", "required": true },
+    "status": { "type": "enumeration", "enum": ["todo","doing","done"], "default": "todo" },
+    "priority": { "type": "enumeration", "enum": ["low","med","high"], "default": "med" },
+    "dueDate": { "type": "datetime" },
+    "estimate": { "type": "integer" },
+    "user": { "type": "relation", "relation": "manyToOne", "target": "plugin::users-permissions.user" }
+  }
+}
+
+

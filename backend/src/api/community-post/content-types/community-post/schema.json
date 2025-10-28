@@ -1,0 +1,16 @@
+{
+  "kind": "collectionType",
+  "collectionName": "community_posts",
+  "info": { "singularName": "community-post", "pluralName": "community-posts", "displayName": "Community Post" },
+  "options": { "draftAndPublish": true },
+  "attributes": {
+    "title": { "type": "string", "required": true },
+    "body": { "type": "richtext", "required": true },
+    "topic": { "type": "enumeration", "enum": ["focus","planning","selfcare","success","tips"] },
+    "slug": { "type": "uid", "targetField": "title" },
+    "author": { "type": "relation", "relation": "manyToOne", "target": "plugin::users-permissions.user" },
+    "comments": { "type": "component", "repeatable": true, "component": "comment.thread-item" }
+  }
+}
+
+

@@ -1,3 +1,24 @@
+import DailyPlanner from "@/components/DailyPlanner";
+import MoodMeter from "@/components/MoodMeter";
+import { Progress } from "@/components/ui/Progress";
+
+export default async function Home(){
+  return (
+    <main className="py-10 space-y-6">
+      <h1 className="text-3xl font-bold">Welkom bij ChaosPro</h1>
+      <div className="grid gap-6 md:grid-cols-2">
+        <DailyPlanner />
+        <MoodMeter />
+      </div>
+      <div className="space-y-2">
+        <div className="text-sm">Dagprogressie</div>
+        <Progress value={40} />
+      </div>
+      <a href="/focus" className="inline-block rounded-xl bg-primary px-4 py-2">Start Focus Mode</a>
+    </main>
+  );
+}
+
 import Link from "next/link";
 
 export default function Home() {

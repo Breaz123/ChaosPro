@@ -1,3 +1,20 @@
+const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL || process.env.STRAPI_URL || "http://localhost:1337";
+const TOKEN = process.env.STRAPI_API_TOKEN;
+
+export async function strapiFetch<T>(path: string, init: RequestInit = {}) {
+  const res = await fetch(`${STRAPI_URL}${path}`, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...(TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {}),
+      ...(init.headers || {})
+    },
+    cache: "no-store"
+  });
+  if (!res.ok) throw new Error(`Strapi error ${res.status}`);
+  return res.json() as Promise<T>;
+}
+
 // Centralized Strapi fetch helper for server components
 
 const DEFAULT_STRAPI_URL = "http://localhost:1337";

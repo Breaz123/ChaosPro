@@ -1,0 +1,11 @@
+{
+  "collectionName": "components_comment_thread_items",
+  "info": { "displayName": "thread-item" },
+  "attributes": {
+    "body": { "type": "text", "required": true },
+    "authorName": { "type": "string" },
+    "createdAt": { "type": "datetime" }
+  }
+}
+
+

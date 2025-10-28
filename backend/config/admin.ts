@@ -1,4 +1,9 @@
 export default ({ env }) => ({
+  auth: { secret: env("ADMIN_JWT_SECRET", "adminsecret") },
+  apiToken: { salt: env("API_TOKEN_SALT", "salt") }
+});
+
+export default ({ env }) => ({
   auth: {
     secret: env('ADMIN_JWT_SECRET'),
   },
