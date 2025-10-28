@@ -1,0 +1,9 @@
+# Cursor Rules — Strapi Backend (v5)
+
+- Node: use 22.x (LTS). Avoid Node 25.
+- Commands: develop = `npm run develop`, build admin = `npm run build`, start = `npm run start`.
+- Keep customizations in `src/`. Do not edit `.cache/`, `build/`, `node_modules/`, `.tmp/`.
+- Use Strapi services/controllers/policies; validate inputs and sanitize outputs.
+- Use environment variables; never hardcode or commit secrets (`.env*` ignored).
+- Structure APIs in `src/api/<collection>/` with `routes`, `controllers`, `services`.
+- Keep commits small and descriptive; avoid committing generated artifacts.

@@ -1,0 +1,10 @@
+# Cursor Rules — Next.js Frontend
+
+- Framework: Next.js 16 with React 19, Tailwind v4.
+- Commands: dev = `npm run dev`, build = `npm run build`, start = `npm run start`.
+- Place UI in `src/components` and pages/routes in `src/app`.
+- Keep code strictly typed (TypeScript). Prefer explicit types for public APIs.
+- Follow existing styling and utilities in `src/lib/utils.ts`.
+- Avoid large one-off components; extract to small, readable components.
+- Never commit secrets; use environment variables (`NEXT_PUBLIC_` for client-safe).
+- Keep imports tidy; avoid deep relative import chains when possible.
