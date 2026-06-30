@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>document.documentElement.className = "js";</script>
+
+<title>AVEN — Stay in conversation with your own life</title>
+<meta name="description" content="AVEN returns your thoughts when time gives them new meaning. A quiet place to return to yourself." />
+<link rel="canonical" href="https://aven.example/" />
+<meta name="theme-color" content="#F6F1E8" />
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content="AVEN — Stay in conversation with your own life" />
+<meta property="og:description" content="AVEN returns your thoughts when time gives them new meaning." />
+<meta property="og:url" content="https://aven.example/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="AVEN — Stay in conversation with your own life" />
+<meta name="twitter:description" content="AVEN returns your thoughts when time gives them new meaning." />
+
+<style>
+/* ============================================================
+   AVEN v2 — a film projected on paper
+   Direction: stillness is the feeling. The film raises its voice
+   only once — at the Return. Everything else holds quiet.
+   ============================================================ */
+:root{
+  --ivory:#F6F1E8;
+  --paper:#FBF8F1;
+  --graphite:#141414;
+  --graphite-soft:#24231F;
+  --moss:#2C4336;
+  /* muted text retuned for WCAG AA on ivory (was #70806F ≈2.8:1) */
+  --moss-soft:#586253;
+  --stone:#E5DDD0;
+  --brass:#8A6D33;          /* AA-capable brass for text on ivory */
+  --brass-lit:#D8B984;      /* decorative / on-dark accent */
+  --border:rgba(20,20,20,.12);
+
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+
+  --measure:1180px;
+  --ease:cubic-bezier(.19,1,.22,1);          /* long, filmic deceleration */
+  --ease-soft:cubic-bezier(.22,.61,.36,1);
+}
+
+*,*::before,*::after{ box-sizing:border-box; }
+html{ -webkit-text-size-adjust:100%; }
+@media (prefers-reduced-motion: no-preference){ html{ scroll-behavior:smooth; } }
+
+body{
+  margin:0;
+  background:var(--ivory);
+  color:var(--graphite);
+  font-family:var(--sans);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+  transition:background-color 1.4s var(--ease-soft), color 1.4s var(--ease-soft);
+}
+body.is-night{ background:var(--graphite); color:var(--ivory); }
+
+h1,h2,p,blockquote,figure{ margin:0; }
+a{ color:inherit; text-decoration:none; }
+button,textarea,input{ font:inherit; color:inherit; }
+
+:focus-visible{ outline:2px solid var(--moss); outline-offset:6px; border-radius:2px; }
+body.is-night :focus-visible{ outline-color:var(--brass-lit); }
+
+/* ---- type roles ---- */
+.serif{ font-family:var(--serif); font-weight:400; letter-spacing:-.025em; line-height:1.02; }
+.it{ font-style:italic; }
+.meta{ font-family:var(--sans); font-size:12px; font-weight:600; letter-spacing:.22em;
+  text-transform:uppercase; color:var(--moss-soft); }
+body.is-night .meta{ color:#D8C3A0; }
+
+.sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
+  clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+
+/* ============================================================
+   Filmic atmosphere — static. Light + vignette + grain.
+   No animation: stillness, and far cheaper on mobile.
+   ============================================================ */
+.atmos{ position:fixed; inset:0; pointer-events:none; }
+.light{ z-index:0;
+  background:radial-gradient(120% 95% at 50% 36%, rgba(255,250,238,.45), rgba(246,241,232,0) 58%);
+  transition:background 1.4s var(--ease-soft); }
+body.is-night .light{
+  background:radial-gradient(75% 60% at 50% 44%, rgba(196,150,92,.14), rgba(20,20,20,0) 60%); }
+.vignette{ z-index:60;
+  background:radial-gradient(135% 115% at 50% 44%, rgba(20,18,15,0) 56%, rgba(20,18,15,.14)); }
+body.is-night .vignette{
+  background:radial-gradient(110% 95% at 50% 44%, rgba(0,0,0,0) 38%, rgba(0,0,0,.52)); }
+.grain{ z-index:62; inset:0; opacity:.04; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:160px 160px; }
+/* blend modes are expensive full-screen on mobile GPUs — drop it there */
+@media (max-width:640px){ .grain{ mix-blend-mode:normal; opacity:.03; } }
+
+/* ============================================================
+   Title card (only persistent chrome) + stillness toggle
+   ============================================================ */
+.mark{ position:fixed; top:clamp(20px,3.5vw,34px); left:clamp(20px,5vw,48px); z-index:70;
+  display:inline-flex; align-items:center; gap:9px; color:var(--graphite);
+  opacity:0; pointer-events:none; transition:opacity 1.1s var(--ease-soft), color 1.4s var(--ease-soft); }
+body.past-intro .mark{ opacity:.6; pointer-events:auto; }
+body.is-night .mark{ color:var(--ivory); }
+.mark:hover{ opacity:.95; }
+.mark .wm{ font-family:var(--serif); font-size:17px; letter-spacing:.2em; padding-left:.2em; }
+.fold{ display:block; width:18px; height:21px; }
+
+.still{ position:fixed; top:clamp(20px,3.5vw,34px); right:clamp(20px,5vw,48px); z-index:70;
+  display:inline-flex; align-items:center; gap:9px;
+  background:transparent; border:1px solid var(--border); border-radius:999px;
+  padding:8px 15px; cursor:pointer; color:var(--moss-soft);
+  font-family:var(--sans); font-size:11px; font-weight:600; letter-spacing:.16em; text-transform:uppercase;
+  opacity:0; pointer-events:none;
+  transition:opacity 1.1s var(--ease-soft), color 1.4s var(--ease-soft), border-color 1.4s var(--ease-soft); }
+body.past-intro .still{ opacity:.8; pointer-events:auto; }
+.still:hover{ color:var(--moss); }
+body.is-night .still{ color:#D8C3A0; border-color:rgba(246,241,232,.2); }
+.still .glyph{ width:7px; height:7px; border-radius:50%; border:1.5px solid currentColor; }
+html.calm .still .glyph{ background:currentColor; }
+.still .lbl-still{ display:inline; }
+.still .lbl-motion{ display:none; }
+html.calm .still .lbl-still{ display:none; }
+html.calm .still .lbl-motion{ display:inline; }
+
+.skip{ position:absolute; left:-9999px; top:0; z-index:100;
+  background:var(--graphite); color:var(--ivory); padding:12px 18px; }
+.skip:focus{ left:0; }
+
+/* ============================================================
+   Scenes — the baseline is a complete, readable poster.
+   Each scene is one screen. No tall sticky runways, so scroll
+   maps directly to story (better pacing + far better on mobile).
+   ============================================================ */
+.scene{ position:relative; z-index:10;
+  min-height:100vh; min-height:100svh;
+  display:grid; align-items:center;
+  padding:16vh clamp(26px,7vw,96px); }
+.frame{ width:100%; max-width:var(--measure); margin-inline:auto; }
+.scene--night{ background:var(--graphite); color:var(--ivory); }
+
+.al-l{ text-align:left; } .al-c{ text-align:center; }
+
+/* sizes — confident, allowed to bleed */
+.t-presence{ font-size:clamp(58px,13vw,188px); letter-spacing:-.045em; line-height:.92; }
+.t-orient{ font-size:clamp(28px,4.4vw,58px); line-height:1.14; letter-spacing:-.02em; max-width:18ch; }
+.t-trace{ font-size:clamp(48px,11vw,150px); letter-spacing:-.04em; line-height:1.0; }
+.t-meaning{ font-size:clamp(34px,5.4vw,80px); line-height:1.08; letter-spacing:-.02em; }
+.t-trust{ font-size:clamp(50px,9.5vw,128px); letter-spacing:-.035em; line-height:.98; }
+.t-question{ font-size:clamp(32px,5.4vw,70px); line-height:1.1; }
+.t-invite{ font-size:clamp(38px,6.2vw,88px); line-height:1.02; letter-spacing:-.03em; }
+
+.sub-line{ display:block; font-size:.42em; color:var(--moss-soft);
+  margin-top:.5em; margin-left:.08em; }
+.t-orient .accent{ color:var(--brass); font-style:italic; }
+
+/* the kept note — March + November share this skeleton exactly */
+.note{ max-width:20ch; }
+.note .date{ display:block; margin-bottom:clamp(20px,3.6vh,36px); }
+.note .thought{ font-family:var(--serif); font-style:italic;
+  font-size:clamp(32px,6.2vw,76px); line-height:1.12; letter-spacing:-.02em; }
+.note--return .date{ color:var(--brass-lit); }
+.brass-rule{ display:block; height:2px; width:100%; max-width:14ch; margin-top:.5em;
+  background:var(--brass-lit); transform:scaleX(0); transform-origin:left; }
+
+.interstitial .when{ color:var(--moss-soft); }
+body.is-night .interstitial .when{ color:#D8C3A0; }
+
+.meaning .markrow{ margin-bottom:clamp(26px,5vh,52px); }
+.meaning .fold{ width:58px; height:69px; color:var(--moss); margin-inline:auto; }
+.trust .always{ display:block; color:#E0CBA4; }
+
+/* held ember in the dark gap — a kept thought, waiting */
+.ember{ display:block; width:7px; height:7px; border-radius:50%;
+  margin:0 auto clamp(30px,5.5vh,52px);
+  background:var(--brass-lit); box-shadow:0 0 20px 5px rgba(216,185,132,.4); }
+@media (prefers-reduced-motion: no-preference){
+  html:not(.calm) .ember{ animation:ember 4.4s ease-in-out infinite; }
+  @keyframes ember{ 0%,100%{ opacity:.45; transform:scale(1); } 50%{ opacity:1; transform:scale(1.35); } }
+}
+
+/* Letterbox — the frame narrows only for the Return, the centre of gravity */
+.letterbox{ position:fixed; left:0; right:0; height:0; background:var(--graphite); z-index:58;
+  pointer-events:none; transition:height 1.1s var(--ease-soft); }
+.letterbox.top{ top:0; } .letterbox.bottom{ bottom:0; }
+body.in-act3 .letterbox{ height:clamp(16px,5.6vh,52px); }
+
+/* ============================================================
+   MOTION — added by JS only when motion is allowed (.cinema).
+   Restraint: lines fade + rise a little. No 3D, no fly-away exit.
+   Word-level "develop" is reserved for the Return alone.
+   ============================================================ */
+.cinema [data-reveal]{ opacity:0; transform:translateY(16px);
+  transition:opacity .9s var(--ease), transform 1.05s var(--ease);
+  transition-delay:var(--d,0ms); }
+.cinema .scene.is-in [data-reveal],
+.cinema .settle.is-in [data-reveal]{ opacity:1; transform:none; }
+
+/* Act I — "Have you noticed?" waits for the first scroll */
+.cinema .presence:not(.seen) .sub-line{ opacity:0 !important; transform:translateY(16px) !important; }
+.scroll-cue{ margin-top:clamp(38px,8vh,84px); display:inline-flex; gap:12px; align-items:center; }
+.scroll-cue .ln{ width:42px; height:1px; background:var(--border); }
+.cinema .scroll-cue{ transition:opacity .8s var(--ease-soft); }
+.cinema .presence.seen .scroll-cue{ opacity:0; }
+
+/* THE RETURN — the November thought develops out of the dark:
+   words resolve from blur to sharp, then the brass underline draws. */
+.cinema .develop{ display:block; }
+.cinema .develop .w{ display:inline-block; filter:blur(8px); opacity:0; transform:translateY(16px); }
+.cinema .scene.is-in .develop .w{
+  filter:blur(0); opacity:1; transform:none;
+  transition:filter 1.4s var(--ease), opacity 1.3s var(--ease), transform 1.3s var(--ease);
+  transition-delay:calc(var(--i,0) * 85ms); }
+.cinema .note--return .brass-rule{ transition:transform 1.2s var(--ease) 1s; }
+.cinema .scene.is-in .note--return .brass-rule{ transform:scaleX(1); }
+
+/* ============================================================
+   Settled ending — invitation + echo (always present, always usable)
+   ============================================================ */
+.settle{ position:relative; z-index:10; min-height:100vh; min-height:100svh;
+  display:grid; place-items:center; padding:16vh clamp(26px,7vw,96px); }
+.settle .frame{ max-width:760px; }
+.field-label{ display:block; margin-bottom:16px; }
+
+.form{ margin-top:clamp(40px,7vh,72px); }
+.thought-input{ width:100%; background:transparent; border:0; resize:none;
+  font-family:var(--serif); font-style:italic; font-size:clamp(26px,3.7vw,46px);
+  line-height:1.25; letter-spacing:-.012em; color:inherit;
+  padding:0 0 18px; border-bottom:1px solid var(--border);
+  transition:border-color .5s var(--ease-soft); }
+.thought-input::placeholder{ color:var(--moss-soft); opacity:.7; }
+.thought-input:focus{ outline:none; border-bottom-color:var(--moss); }
+
+.return-to{ margin-top:clamp(30px,5vh,52px); }
+.return-to .field-label{ margin-bottom:14px; }
+.email-input{ width:100%; max-width:420px; background:transparent; border:0;
+  border-bottom:1px solid var(--border); font-size:clamp(17px,1.7vw,21px);
+  padding:0 0 12px; color:inherit; transition:border-color .5s var(--ease-soft); }
+.email-input::placeholder{ color:var(--moss-soft); opacity:.7; }
+.email-input:focus{ outline:none; border-bottom-color:var(--moss); }
+/* progressive reveal that is accessible: hidden -> not focusable.
+   When shown, it animates in. No focus trap while collapsed. */
+.return-to[hidden]{ display:none; }
+.js .return-to{ opacity:1; transform:none; }
+.js .return-to.is-opening{ opacity:0; transform:translateY(8px);
+  transition:opacity .6s var(--ease-soft), transform .6s var(--ease-soft); }
+
+.keep{ margin-top:clamp(34px,5vh,56px); display:inline-flex; align-items:center; gap:12px;
+  background:var(--moss); color:var(--ivory); border:1px solid var(--moss); border-radius:999px;
+  padding:16px 32px; font-size:15px; letter-spacing:.02em; cursor:pointer;
+  transition:background .4s var(--ease-soft), transform .2s var(--ease-soft); }
+.keep:hover{ background:var(--graphite-soft); }
+.keep:active{ transform:translateY(1px); }
+.keep .dot{ width:6px; height:6px; border-radius:50%; background:var(--brass-lit); }
+.hint{ display:block; margin-top:18px; color:var(--moss-soft); text-transform:none;
+  letter-spacing:.02em; font-weight:500; font-size:13px; }
+
+.confirm{ display:none; }
+.confirm.is-shown{ display:block; }
+.form.is-sent{ display:none; }
+.confirm .line{ font-family:var(--serif); font-style:italic; font-size:clamp(30px,4.6vw,58px);
+  line-height:1.14; letter-spacing:-.018em; max-width:18ch; }
+.confirm .meta{ margin-top:22px; display:block; }
+
+.echo{ text-align:center; }
+.echo .meta{ display:block; margin-bottom:22px; }
+.echo .line{ font-family:var(--serif); font-size:clamp(44px,7vw,104px); line-height:1.0;
+  letter-spacing:-.035em; }
+.echo .now{ display:block; color:var(--brass); }
+
+.footer{ position:relative; z-index:10; border-top:1px solid var(--border); }
+.footer .row{ max-width:var(--measure); margin-inline:auto; padding:36px clamp(26px,7vw,96px);
+  display:flex; flex-wrap:wrap; gap:18px; align-items:center; justify-content:space-between; }
+.footer .links{ display:flex; gap:26px; }
+.footer a{ font-size:13px; letter-spacing:.04em; color:var(--moss-soft); transition:color .3s var(--ease-soft); }
+.footer a:hover{ color:var(--moss); }
+.footer .id{ display:inline-flex; align-items:center; gap:9px; color:var(--moss-soft); font-size:13px; letter-spacing:.06em; }
+.footer .id .fold{ width:16px; height:19px; color:var(--moss-soft); }
+
+/* ============================================================
+   Stillness: reduced-motion OR manual .calm — identical result.
+   Still, readable, no reveals, no blur, no ambient.
+   ============================================================ */
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  .ember{ animation:none; }
+  .cinema [data-reveal],
+  .cinema .develop .w{ opacity:1 !important; transform:none !important; filter:none !important; transition:none !important; }
+  .cinema .presence:not(.seen) .sub-line{ opacity:1 !important; transform:none !important; }
+  .cinema .note--return .brass-rule{ transform:scaleX(1); transition:none; }
+  body, .light, .mark, .still{ transition:none; }
+}
+html.calm .ember{ animation:none; }
+html.calm .cinema [data-reveal],
+html.calm .cinema .develop .w{ opacity:1 !important; transform:none !important; filter:none !important; transition:none !important; }
+html.calm .cinema .presence:not(.seen) .sub-line{ opacity:1 !important; transform:none !important; }
+html.calm .cinema .note--return .brass-rule{ transform:scaleX(1); transition:none; }
+html.calm body, html.calm .light{ transition:none; }
+</style>
+</head>
+
+<body>
+<a class="skip" href="#invitation">Skip to the writing space</a>
+
+<!-- atmosphere (static) -->
+<div class="atmos light" aria-hidden="true"></div>
+<div class="atmos vignette" aria-hidden="true"></div>
+<div class="atmos grain" aria-hidden="true"></div>
+
+<!-- letterbox — narrows the frame for Act III, the Return -->
+<div class="letterbox top" aria-hidden="true"></div>
+<div class="letterbox bottom" aria-hidden="true"></div>
+
+<a class="mark" href="#top" aria-label="AVEN — back to the beginning">
+  <svg class="fold" viewBox="0 0 44 52" aria-hidden="true" focusable="false">
+    <path d="M10 8 H26 L34 16 V44 H10 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M26 8 L34 16 L26 16 Z" fill="none" stroke="#B69A63" stroke-width="2" stroke-linejoin="round"/>
+  </svg>
+  <span class="wm">AVEN</span>
+</a>
+
+<button class="still" id="stillToggle" type="button" aria-pressed="false">
+  <span class="glyph" aria-hidden="true"></span>
+  <span class="lbl-still">Stillness</span>
+  <span class="lbl-motion">Motion</span>
+</button>
+
+<main id="top">
+
+  <!-- ===== ACT I — Presence ===== -->
+  <section class="scene presence" data-scene data-act="1" data-bg="light" aria-label="Presence">
+    <div class="frame al-l">
+      <h1 class="serif t-presence">
+        <span data-reveal>You’re changing.</span>
+        <span class="sub-line it">Have you noticed?</span>
+      </h1>
+      <span class="scroll-cue" aria-hidden="true"><span class="ln"></span><span class="meta">scroll</span></span>
+    </div>
+  </section>
+
+  <!-- orientation — one quiet, non-SaaS line so the mechanic is felt early -->
+  <section class="scene" data-scene data-bg="light" aria-label="What AVEN does">
+    <div class="frame al-l">
+      <p class="serif t-orient" data-reveal>AVEN keeps a thought —<br>and returns it <span class="accent">when it reads differently.</span></p>
+    </div>
+  </section>
+
+  <!-- ===== ACT II — Traces (trimmed to two, one alignment) ===== -->
+  <section class="scene" data-scene data-bg="light" aria-label="A trace">
+    <div class="frame al-l"><p class="serif t-trace" data-reveal>A conversation. A decision.</p></div>
+  </section>
+  <section class="scene" data-scene data-bg="light" aria-label="A trace">
+    <div class="frame al-l"><p class="serif t-trace it" data-reveal>A version of you.</p></div>
+  </section>
+
+  <!-- ===== ACT III — The Return ===== -->
+  <!-- kept, in daylight -->
+  <section class="scene" data-scene data-act="3" data-bg="light" aria-label="A thought, kept">
+    <div class="frame al-l">
+      <figure class="note">
+        <span class="meta date" data-reveal>March 18</span>
+        <blockquote class="thought" data-reveal>I hope I remember how this feels.</blockquote>
+      </figure>
+    </div>
+  </section>
+
+  <!-- the gap — time passes in the dark -->
+  <section class="scene scene--night interstitial" data-scene data-act="3" data-bg="night" aria-label="Time passes">
+    <div class="frame al-c">
+      <span class="ember" aria-hidden="true"></span>
+      <p class="meta when" data-reveal>Eight months pass</p>
+    </div>
+  </section>
+
+  <!-- the return — develops out of the dark, same words, brass -->
+  <section class="scene scene--night" data-scene data-act="3" data-return data-bg="night" aria-label="The thought returns">
+    <div class="frame al-l">
+      <figure class="note note--return">
+        <span class="meta date" data-reveal>November 21</span>
+        <blockquote class="thought develop" data-words>I hope I remember how this feels.</blockquote>
+        <span class="brass-rule" aria-hidden="true"></span>
+      </figure>
+    </div>
+  </section>
+
+  <!-- AVEN asks, still in the dark -->
+  <section class="scene scene--night" data-scene data-act="3" data-bg="night" aria-label="A question">
+    <div class="frame al-l"><p class="serif t-question it" data-reveal>Would you read this differently today?</p></div>
+  </section>
+
+  <!-- ===== ACT IV — Meaning (rises back into light) ===== -->
+  <section class="scene meaning" data-scene data-bg="light" aria-label="What AVEN is">
+    <div class="frame al-c">
+      <div class="markrow" data-reveal>
+        <svg class="fold" viewBox="0 0 44 52" role="img" aria-label="The AVEN fold mark" focusable="false">
+          <path d="M10 8 H26 L34 16 V44 H10 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M26 8 L34 16 L26 16 Z" fill="none" stroke="#B69A63" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2 class="serif t-meaning" data-reveal>AVEN returns your thoughts when time gives them new meaning.</h2>
+    </div>
+  </section>
+
+  <!-- ===== ACT V — Trust ===== -->
+  <section class="scene scene--night trust" data-scene data-bg="night" aria-label="Trust">
+    <div class="frame al-l">
+      <h2 class="serif t-trust">
+        <span data-reveal>Your story belongs to you.</span>
+        <span class="always" data-reveal style="--d:120ms">Always.</span>
+      </h2>
+    </div>
+  </section>
+
+  <!-- ===== ACT VI — Invitation ===== -->
+  <section class="settle" id="invitation" data-scene data-bg="light" aria-label="Leave a thought">
+    <div class="frame">
+      <h2 class="serif t-invite" id="inviteHead" data-reveal>What deserves another conversation?</h2>
+      <form class="form" id="leaveForm" novalidate>
+        <label class="meta field-label" for="thought">A blank page</label>
+        <textarea class="thought-input" id="thought" name="thought" rows="2"
+          aria-describedby="thoughtHelp"
+          placeholder="Write one thought…" autocomplete="off"></textarea>
+        <span id="thoughtHelp" class="sr-only">Write a thought you want returned to you later.</span>
+        <div class="return-to" id="returnTo">
+          <label class="meta field-label" for="email">Where should we return it?</label>
+          <input class="email-input" id="email" name="email" type="email"
+            placeholder="you@somewhere" autocomplete="email" inputmode="email" />
+        </div>
+        <button class="keep" type="submit"><span class="dot" aria-hidden="true"></span>Keep this for me</button>
+        <span class="hint">We’ll return it to you when the time feels right — months from now, not minutes.</span>
+      </form>
+      <div class="confirm" id="confirm" role="status" aria-live="polite">
+        <p class="serif line">We’ll return this when the time is right.</p>
+        <span class="meta">Kept. You can close this page.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ACT VII — Echo ===== -->
+  <section class="settle" data-scene data-bg="light" aria-label="Echo">
+    <div class="frame echo" id="echo">
+      <span class="meta" data-reveal>at the beginning, you read</span>
+      <p class="serif line" data-reveal style="--d:140ms">You’re changing.<span class="now">Now you’ve noticed.</span></p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="row">
+    <span class="id">
+      <svg class="fold" viewBox="0 0 44 52" aria-hidden="true" focusable="false">
+        <path d="M10 8 H26 L34 16 V44 H10 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M26 8 L34 16 L26 16 Z" fill="none" stroke="#B69A63" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+      AVEN
+    </span>
+    <nav class="links" aria-label="Footer">
+      <a href="#privacy">Privacy</a><a href="#journal">Journal</a><a href="#contact">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var doc = document.documentElement, body = document.body;
+  var mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+
+  /* ---- stillness toggle: manual calm that mirrors reduced-motion ---- */
+  var stored = null;
+  try { stored = localStorage.getItem("aven-motion"); } catch(e){}
+  function setCalm(on){
+    doc.classList.toggle("calm", on);
+    var btn = document.getElementById("stillToggle");
+    if (btn) btn.setAttribute("aria-pressed", on ? "true" : "false");
+    try { localStorage.setItem("aven-motion", on ? "calm" : "full"); } catch(e){}
+  }
+  // default to calm if the user prefers reduced motion OR previously chose it
+  setCalm(stored === "calm" || (stored === null && !!(mq && mq.matches)));
+  var stillBtn = document.getElementById("stillToggle");
+  if (stillBtn){
+    stillBtn.addEventListener("click", function(){ setCalm(!doc.classList.contains("calm")); });
+  }
+
+  /* ---- form: email appears only after a thought is written ---- */
+  var thought = document.getElementById("thought"),
+      returnTo = document.getElementById("returnTo"),
+      opened = false;
+  if (returnTo) returnTo.setAttribute("hidden", "");   // collapsed = not focusable
+  if (thought && returnTo){
+    thought.addEventListener("input", function(){
+      if (!opened && thought.value.trim().length){
+        opened = true;
+        returnTo.removeAttribute("hidden");
+        returnTo.classList.add("is-opening");
+        requestAnimationFrame(function(){
+          requestAnimationFrame(function(){ returnTo.classList.remove("is-opening"); });
+        });
+      }
+    });
+  }
+  var form = document.getElementById("leaveForm"), confirm = document.getElementById("confirm");
+  if (form && confirm){
+    form.addEventListener("submit", function(e){
+      e.preventDefault();
+      form.classList.add("is-sent");
+      confirm.classList.add("is-shown");
+      confirm.setAttribute("tabindex","-1");
+      confirm.focus();
+    });
+  }
+
+  /* The page is already a complete, readable poster. Motion is additive. */
+  if (!("IntersectionObserver" in window)){
+    body.classList.add("past-intro");
+    return;
+  }
+
+  /* Split the Return thought into staggered word spans (the only word-level moment) */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-words]"), function(el){
+    var words = el.textContent.replace(/\s+/g," ").trim().split(" ");
+    el.textContent = "";
+    for (var i=0;i<words.length;i++){
+      var s = document.createElement("span");
+      s.className = "w"; s.style.setProperty("--i", i); s.textContent = words[i];
+      el.appendChild(s);
+      if (i < words.length-1) el.appendChild(document.createTextNode(" "));
+    }
+  });
+
+  doc.classList.add("cinema");
+
+  /* Act I — reveal "Have you noticed?" on the first scroll/keypress */
+  var act1 = document.querySelector('[data-act="1"]');
+  function firstMove(){
+    if (act1) act1.classList.add("seen");
+    window.removeEventListener("scroll", onFirst);
+    window.removeEventListener("keydown", onKey);
+    window.removeEventListener("touchmove", firstMove);
+  }
+  function onFirst(){ if ((window.scrollY||0) > 24) firstMove(); }
+  function onKey(e){ if (["ArrowDown","PageDown","ArrowRight"," ","Spacebar"].indexOf(e.key)>=0) firstMove(); }
+  window.addEventListener("scroll", onFirst, {passive:true});
+  window.addEventListener("touchmove", firstMove, {passive:true});
+  window.addEventListener("keydown", onKey);
+
+  /* ---- reveal engine: one-shot. A scene reveals when it enters and STAYS.
+     Nothing flies away. ---- */
+  var revealIO = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting){ en.target.classList.add("is-in"); revealIO.unobserve(en.target); }
+    });
+  }, { threshold: 0.3, rootMargin: "0px 0px -8% 0px" });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-scene]"), function(el){
+    revealIO.observe(el);
+  });
+
+  /* ---- day/night driver: the dominant scene (most on-screen) sets the mood.
+     No scrollY math, no thresholds to tune. ---- */
+  var ratios = new Map();
+  var bgIO = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ ratios.set(en.target, en.intersectionRatio); });
+    var best=null, bestR=0;
+    ratios.forEach(function(r, el){ if (r > bestR){ bestR=r; best=el; } });
+    if (best && bestR > 0){
+      body.classList.toggle("is-night", best.dataset.bg === "night");
+      body.classList.toggle("in-act3", best.dataset.act === "3");
+    }
+  }, { threshold: [0,0.2,0.4,0.6,0.8,1] });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-scene]"), function(el){
+    bgIO.observe(el);
+  });
+
+  /* ---- title card appears once we leave the opening ---- */
+  var raf=false, vh = window.innerHeight;
+  function past(){ raf=false; body.classList.toggle("past-intro", (window.scrollY||0) > vh*0.5); }
+  window.addEventListener("scroll", function(){ if(!raf){ raf=true; requestAnimationFrame(past); } }, {passive:true});
+  window.addEventListener("resize", function(){ vh = window.innerHeight; }, {passive:true});
+})();
+</script>
+</body>
+</html>
